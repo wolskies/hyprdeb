@@ -1,0 +1,19 @@
+# TARGET: install/preflight/guard.sh
+# Patches Omarchy's system guards for Debian compatibility
+
+# Replace Arch release check with Debian version check
+s/if \[\[ ! -f \/etc\/arch-release \]\]; then/if [[ ! -f \/etc\/debian_version ]]; then/
+s/abort "Vanilla Arch"/abort "Debian"/
+
+# Remove Arch derivative checks entirely (CachyOS, EndeavourOS, Garuda, Manjaro)
+/for marker in \/etc\/cachyos-release/,/done/d
+
+# Replace pacman package queries with dpkg for Gnome/KDE check
+s/if pacman -Qe gnome-shell/if dpkg -l gnome-shell 2>\&1 | grep -q '^ii'/
+s/pacman -Qe plasma-desktop/dpkg -l plasma-desktop 2>\&1 | grep -q '^ii'/
+
+# Remove limine bootloader requirement (not required for Debian)
+/command -v limine/d
+
+# Remove btrfs filesystem requirement (Debian supports multiple filesystems)
+/\[ "\$(findmnt -n -o FSTYPE \/)" = "btrfs" \]/d

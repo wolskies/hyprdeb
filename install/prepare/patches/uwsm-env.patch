@@ -1,0 +1,11 @@
+# TARGET: config/uwsm/env
+# Make uwsm env file POSIX-compliant for Debian's dash shell
+# Debian uses dash as /bin/sh, Arch uses bash
+# uwsm's env-preloader runs with #!/bin/sh, so we need POSIX-compliant syntax
+
+# Replace bash 'source' with POSIX-compliant '.'
+s|^source ~/\.config/uwsm/default$|. ~/.config/uwsm/default|
+
+# Make mise activation POSIX-compliant by skipping bash-specific activation
+# or using sh-compatible syntax
+s|omarchy-cmd-present mise && eval "\$(mise activate bash)"|# Mise activation disabled in uwsm env (not POSIX-compliant for dash)\n# Mise will be activated in shell RC files (.bashrc, .zshrc) instead\n# omarchy-cmd-present mise \&\& eval "\$(mise activate bash)"|

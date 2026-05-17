@@ -1,0 +1,5 @@
+# TARGET: default/hypr/autostart.conf
+# Patches Omarchy's Hyprland autostart to use mate-polkit instead of polkit-gnome
+# Debian packages mate-polkit instead of polkit-gnome
+
+s|/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1|/usr/lib/mate-polkit/polkit-mate-authentication-agent-1|g

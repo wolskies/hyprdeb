@@ -1,0 +1,11 @@
+# TARGET: install/helpers/errors.sh
+# Patches Omarchy's error handler to point users to HyprDeb GitLab issues instead of Omarchy Discord
+
+# Replace Discord URL with GitLab issues URL
+s|https://discord.gg/tXFUdasqhY|https://gitlab.wolskinet.com/hyprdeb/hyprdeb-install/-/issues|g
+
+# Update the message to reflect HyprDeb
+s|Omarchy installation stopped!|HyprDeb installation stopped!|g
+
+# Change "Get help from the community via QR code or at" to "Report issues at"
+s|Get help from the community via QR code or at|Report issues at|g

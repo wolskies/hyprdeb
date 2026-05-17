@@ -1,0 +1,5 @@
+# TARGET: install/helpers/presentation.sh
+# Patches Omarchy's presentation helper for Debian compatibility
+
+# Change gum installation from pacman to apt
+s/sudo pacman -S --needed --noconfirm gum/sudo DEBIAN_FRONTEND=noninteractive apt install -y gum/

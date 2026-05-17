@@ -1,0 +1,14 @@
+# TARGET: install/config/walker-elephant.sh
+# Patches Omarchy's walker-elephant hook for Debian
+# Converts pacman hook to apt hook using DPkg::Post-Invoke
+
+# Replace the entire pacman hook section with apt hook equivalent
+/# Create pacman hook/,/^EOF$/c\
+# Create apt hook to restart walker after updates\
+sudo mkdir -p /etc/apt/apt.conf.d\
+sudo tee /etc/apt/apt.conf.d/99-walker-restart > /dev/null << EOF\
+# Restart Walker services after package updates\
+DPkg::Post-Invoke {\
+  "if [ -x $OMARCHY_PATH/bin/omarchy-restart-walker ]; then $OMARCHY_PATH/bin/omarchy-restart-walker; fi";\
+};\
+EOF

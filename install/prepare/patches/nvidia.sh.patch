@@ -1,0 +1,95 @@
+# TARGET: install/config/hardware/nvidia.sh
+# Patches Omarchy's NVIDIA configuration script for Debian compatibility
+#
+# Key changes for Hyprland on Debian:
+# - Adds libnvidia-allocator1 (fixes missing nvidia-drm_gbm.so for Wayland)
+# - Enables early KMS loading via /etc/initramfs-tools/modules (prevents race conditions)
+# - Uses proprietary driver by default (more stable than open driver)
+# - Adds GBM_BACKEND env var (required per wiki.hypr.land/Nvidia)
+# - Sets nvidia_drm modeset=1 in nvidia-kms.conf (avoids Debian alternatives conflicts)
+# - Adds VDPAU and performance tuning environment variables
+# - Installs nvidia-suspend-common for proper suspend/resume support
+# - Adds nvidia-vulkan-icd for Vulkan support (fixes ghostty/walker rendering issues)
+
+# Change package names: Arch -> Debian
+s/nvidia-open-dkms"/nvidia-open-kernel-dkms"/g
+s/nvidia-dkms"/nvidia-kernel-dkms"/g
+
+# Use proprietary driver by default for stability (instead of open driver)
+# Replace the auto-detection logic with a simple assignment
+/Turing.*Ampere.*Ada.*recommend the open-source kernel modules/,/^  fi$/c\
+  # Use proprietary driver for maximum stability\
+  # Open driver can be used by setting: NVIDIA_DRIVER_PACKAGE="nvidia-open-kernel-dkms"\
+  NVIDIA_DRIVER_PACKAGE="${NVIDIA_DRIVER_PACKAGE:-nvidia-kernel-dkms}"
+
+# Change default kernel headers package for Debian
+s/KERNEL_HEADERS="linux-headers"/KERNEL_HEADERS="linux-headers-amd64"/g
+
+# Remove Arch-specific kernel variant detection (lines with pacman -Q)
+/if pacman -Q linux-zen/,/^  fi$/d
+
+# Replace package database update command
+s/sudo pacman -Syu --noconfirm/sudo apt update/g
+
+# Replace the entire package installation section
+/# Install packages/,/sudo pacman -S --needed --noconfirm/c\
+  # Install packages\
+  # Note: Do NOT install nvidia-driver metapackage - it requires X11 (xserver-xorg-core)\
+  # For Wayland-only systems, install the kernel module and libraries directly\
+  PACKAGES_TO_INSTALL=(\
+    "${KERNEL_HEADERS}"\
+    "${NVIDIA_DRIVER_PACKAGE}"\
+    "nvidia-driver-libs"\
+    "nvidia-driver-bin"\
+    "nvidia-settings"\
+    "firmware-misc-nonfree"\
+    "libnvidia-egl-wayland1"\
+    "libnvidia-allocator1"\
+    "nvidia-vaapi-driver"\
+    "nvidia-suspend-common"\
+    "nvidia-vulkan-icd"\
+    "qtwayland5"\
+    "qt6-wayland"\
+  )\
+\
+  sudo DEBIAN_FRONTEND=noninteractive apt install -y "${PACKAGES_TO_INSTALL[@]}"\
+\
+  # Enable NVIDIA power management systemd services\
+  sudo systemctl enable nvidia-suspend.service || true\
+  sudo systemctl enable nvidia-hibernate.service || true\
+  sudo systemctl enable nvidia-resume.service || true
+
+# Remove the original modprobe line that conflicts with Debian alternatives
+/echo "options nvidia_drm modeset=1".*\/etc\/modprobe\.d\/nvidia\.conf/d
+
+# Replace mkinitcpio configuration with Debian's update-initramfs and early module loading
+/# Configure mkinitcpio for early loading/,/sudo mkinitcpio -P/c\
+  # Configure early loading of NVIDIA modules in initramfs\
+  # This prevents race conditions and ensures KMS is available early in boot\
+  if ! grep -q "^nvidia$" /etc/initramfs-tools/modules 2>/dev/null; then\
+    echo "nvidia" | sudo tee -a /etc/initramfs-tools/modules >/dev/null\
+  fi\
+  if ! grep -q "^nvidia_modeset$" /etc/initramfs-tools/modules 2>/dev/null; then\
+    echo "nvidia_modeset" | sudo tee -a /etc/initramfs-tools/modules >/dev/null\
+  fi\
+  if ! grep -q "^nvidia_uvm$" /etc/initramfs-tools/modules 2>/dev/null; then\
+    echo "nvidia_uvm" | sudo tee -a /etc/initramfs-tools/modules >/dev/null\
+  fi\
+  if ! grep -q "^nvidia_drm$" /etc/initramfs-tools/modules 2>/dev/null; then\
+    echo "nvidia_drm" | sudo tee -a /etc/initramfs-tools/modules >/dev/null\
+  fi\
+\
+  # Update initramfs to include the modules\
+  sudo update-initramfs -u\
+\
+  # Configure NVIDIA DRM kernel mode setting (critical for Wayland/Hyprland)\
+  # Use nvidia-kms.conf to avoid conflicts with Debian alternatives system\
+  echo "options nvidia_drm modeset=1" | sudo tee /etc/modprobe.d/nvidia-kms.conf >/dev/null
+
+# Add NVIDIA-specific environment variables (recommended for Hyprland on NVIDIA)
+/env = __GLX_VENDOR_LIBRARY_NAME,nvidia/a\
+env = GBM_BACKEND,nvidia-drm\
+env = VDPAU_DRIVER,nvidia\
+env = __GL_MaxFramesAllowed,1\
+env = __GL_VRR_ALLOWED,0\
+env = PROTON_ENABLE_NGX_UPDATER,1

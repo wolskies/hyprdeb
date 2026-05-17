@@ -1,0 +1,10 @@
+# TARGET: install/post-install/pacman.sh
+# Skip Omarchy's post-install pacman parallel downloads optimization
+# Omarchy enables parallel downloads in /etc/pacman.conf for faster updates
+# Not applicable to Debian's apt (already parallelizes); preflight/pacman.sh handles our apt config
+
+# Replace entire file content with a simple info message
+1,$ c\
+# Pacman configuration is not applicable to Debian\
+# Debian uses apt package manager instead\
+echo "Skipping pacman configuration (not applicable to Debian)"

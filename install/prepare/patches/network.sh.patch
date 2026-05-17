@@ -1,0 +1,12 @@
+# TARGET: install/config/hardware/network.sh
+# Add user to netdev group for iwd/impala access
+#
+# The iwd D-Bus configuration requires users to be in the netdev group
+# to interact with the wireless daemon. This is needed for impala TUI
+# to manage WiFi connections.
+
+# Add user to netdev group after enabling iwd service
+/^sudo systemctl enable iwd.service$/ a\
+\
+# Add user to netdev group for iwd access (required for impala TUI)\
+sudo usermod -aG netdev ${USER}

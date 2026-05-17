@@ -1,0 +1,8 @@
+# TARGET: install/packaging/all.sh
+# Replace Omarchy's base.sh with HyprDeb's comprehensive package installation
+
+# Redirect base package installation to HyprDeb's packages/base.sh
+# This handles: apt repos, 166 Debian packages, elephant build, Omarchy packages,
+# Rust builds, .deb installs, uwsm, and lazydocker
+# The remaining Omarchy packaging scripts (fonts, nvim, icons, webapps, tuis) still run
+s|run_logged \$OMARCHY_INSTALL/packaging/base.sh|run_logged \$HYPRDEB_INSTALL/packages/base.sh|

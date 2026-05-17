@@ -1,0 +1,33 @@
+# TARGET: install/config/increase-lockout-limit.sh
+# Skip PAM faillock configuration on Debian - not applicable
+#
+# Omarchy increases faillock limits from 3 to 10 attempts with 2-minute timeout.
+# This is for user convenience when autologin is enabled.
+#
+# On HyprDeb:
+# 1. Autologin is disabled for security (users must log in via SDDM)
+# 2. Debian doesn't enable pam_faillock by default
+# 3. Debian uses /etc/pam.d/common-auth, not /etc/pam.d/system-auth
+# 4. The sudo password attempts are already increased via increase-sudo-tries.sh
+#
+# Therefore, we skip this entire script on Debian and document the difference.
+
+# Replace entire script with a skip message
+1,$ c\
+# PAM faillock configuration skipped on Debian\
+# \
+# Omarchy increases account lockout limits to 10 failed attempts with 2-minute timeout.\
+# This provides user convenience when entering passwords.\
+# \
+# On Debian/HyprDeb, this configuration is skipped because:\
+# 1. Debian does not enable pam_faillock by default\
+# 2. Debian uses /etc/pam.d/common-auth instead of /etc/pam.d/system-auth\
+# 3. HyprDeb disables autologin (more security-conscious than upstream Omarchy)\
+# 4. Sudo password attempts are already increased to 10 via increase-sudo-tries.sh\
+# \
+# If you wish to enable faillock on Debian, you must:\
+# - Install and configure libpam-tmpdir or pam-python\
+# - Add pam_faillock lines to /etc/pam.d/common-auth and /etc/pam.d/common-account\
+# - Use pam-auth-update to manage the configuration\
+\
+echo "Skipping PAM faillock configuration (not applicable to Debian)"

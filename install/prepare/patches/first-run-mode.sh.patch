@@ -1,0 +1,5 @@
+# TARGET: install/preflight/first-run-mode.sh
+# Patches Omarchy's first-run mode setup for Debian path compatibility
+
+# Fix rm path for Debian (/usr/bin/rm instead of /bin/rm)
+s/Cmnd_Alias FIRST_RUN_CLEANUP = \/bin\/rm/Cmnd_Alias FIRST_RUN_CLEANUP = \/usr\/bin\/rm/

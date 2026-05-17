@@ -1,0 +1,31 @@
+# TARGET: install/login/sddm.sh
+# Disable SDDM autologin for security (HyprDeb policy)
+# Configure Breeze theme and Wayland display server
+#
+# IMPORTANT: Set systemd default target to graphical.target
+# On Arch Linux, archinstall sets this when user selects a desktop profile.
+# On Debian, minimal installs don't set this automatically, so we must do it here.
+# Without this, systemd won't reach graphical.target and SDDM never starts.
+
+# Replace autologin config with Wayland + theme config
+/if \[ ! -f \/etc\/sddm\.conf\.d\/autologin\.conf \]; then/,/^fi$/ c\
+# Autologin disabled for HyprDeb - manual login required for security\
+# Configure Wayland display server with KWin compositor and Breeze theme\
+# QT_WAYLAND_SHELL_INTEGRATION=layer-shell enables wl-layer-shell protocol (requires layer-shell-qt)\
+if [ ! -f /etc/sddm.conf.d/theme.conf ]; then\
+  cat <<EOF | sudo tee /etc/sddm.conf.d/theme.conf\
+[General]\
+DisplayServer=wayland\
+GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell\
+\
+[Wayland]\
+CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1\
+\
+[Theme]\
+Current=breeze\
+EOF\
+fi
+
+# Set default systemd target to graphical mode
+/sudo systemctl enable sddm.service/ a\
+sudo systemctl set-default graphical.target

@@ -1,0 +1,92 @@
+#!/bin/bash
+# Update Omarchy from git repository
+# Since Omarchy's pacman-based updates don't work on Debian,
+# this script pulls the latest changes from the Omarchy git repo
+
+set -e
+
+OMARCHY_PATH="${OMARCHY_PATH:-$HOME/.local/share/omarchy}"
+OMARCHY_REPO="https://github.com/basecamp/omarchy.git"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Omarchy Update Utility"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# Check if Omarchy directory exists
+if [[ ! -d "$OMARCHY_PATH" ]]; then
+    echo "Error: Omarchy not found at $OMARCHY_PATH"
+    echo "Please run the HYPRDEB installer first"
+    exit 1
+fi
+
+# Check if it's a git repository
+if [[ ! -d "$OMARCHY_PATH/.git" ]]; then
+    echo "Error: $OMARCHY_PATH is not a git repository"
+    echo "Cannot update automatically"
+    exit 1
+fi
+
+cd "$OMARCHY_PATH"
+
+# Check for local modifications
+echo "Checking for local modifications..."
+if ! git diff-index --quiet HEAD -- 2>/dev/null; then
+    echo ""
+    echo "⚠ Warning: You have local modifications in Omarchy"
+    echo ""
+    git status --short
+    echo ""
+    read -p "Stash changes and continue? (y/N): " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo "Update cancelled"
+        exit 0
+    fi
+    echo "Stashing local changes..."
+    git stash
+    echo "✓ Changes stashed"
+fi
+
+# Fetch latest changes
+echo "Fetching latest Omarchy updates..."
+if ! git fetch origin; then
+    echo "Error: Failed to fetch updates from $OMARCHY_REPO"
+    exit 1
+fi
+
+# Check if updates are available
+LOCAL=$(git rev-parse HEAD)
+REMOTE=$(git rev-parse origin/main 2>/dev/null || git rev-parse origin/master 2>/dev/null)
+
+if [[ "$LOCAL" == "$REMOTE" ]]; then
+    echo "✓ Omarchy is already up to date"
+    exit 0
+fi
+
+# Show what will be updated
+echo ""
+echo "Updates available:"
+git log --oneline --decorate --graph HEAD..origin/main 2>/dev/null || git log --oneline --decorate --graph HEAD..origin/master 2>/dev/null
+echo ""
+
+read -p "Apply updates? (y/N): " -n 1 -r
+echo ""
+if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+    echo "Update cancelled"
+    exit 0
+fi
+
+# Pull updates
+echo "Updating Omarchy..."
+if git pull origin main 2>/dev/null || git pull origin master 2>/dev/null; then
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "✓ Omarchy updated successfully!"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "Changes may require logging out and back in to take effect"
+else
+    echo "Error: Failed to update Omarchy"
+    exit 1
+fi

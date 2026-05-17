@@ -1,0 +1,5 @@
+# TARGET: install/preflight/disable-mkinitcpio.sh
+# Skip mkinitcpio hook disabling for Debian (uses update-initramfs which is less aggressive)
+
+# Delete entire file - Debian's update-initramfs hooks don't need temporary disabling
+1,$ d

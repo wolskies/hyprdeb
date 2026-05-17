@@ -1,0 +1,39 @@
+# TARGET: install/preflight/pacman.sh
+# Replace Omarchy's pacman configuration with Debian Sid upgrade
+# Omarchy enables testing/unstable Arch repos; we upgrade Debian to Sid (unstable)
+# This ensures latest packages needed for Hyprland ecosystem
+
+# Replace entire file content with Debian equivalent (no conditional - always run for online install)
+1,$ c\
+if [[ -n ${OMARCHY_ONLINE_INSTALL:-} ]]; then\
+  # Backup existing sources if present\
+  if [ -f /etc/apt/sources.list ]; then\
+    sudo cp /etc/apt/sources.list "/etc/apt/sources.list.backup-$(date +%Y%m%d-%H%M%S)"\
+  elif [ -f /etc/apt/sources.list.d/debian.sources ]; then\
+    sudo cp /etc/apt/sources.list.d/debian.sources "/etc/apt/sources.list.d/debian.sources.backup-$(date +%Y%m%d-%H%M%S)"\
+  fi\
+\
+  # Configure Debian Sid repositories (DEB822 format)\
+  sudo mkdir -p /etc/apt/sources.list.d\
+  sudo tee /etc/apt/sources.list.d/debian.sources > /dev/null <<'EOF'\
+Types: deb deb-src\
+URIs: http://deb.debian.org/debian/\
+Suites: sid\
+Components: main contrib non-free non-free-firmware\
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg\
+EOF\
+\
+  # Remove old sources.list if present\
+  [ -f /etc/apt/sources.list ] && sudo rm /etc/apt/sources.list\
+\
+  # Update and upgrade to Sid\
+  sudo DEBIAN_FRONTEND=noninteractive apt update\
+  sudo DEBIAN_FRONTEND=noninteractive apt full-upgrade -y\
+\
+  # Clean up\
+  sudo DEBIAN_FRONTEND=noninteractive apt autoremove -y\
+  sudo DEBIAN_FRONTEND=noninteractive apt clean\
+\
+  # Install build tools\
+  sudo DEBIAN_FRONTEND=noninteractive apt install -y build-essential\
+fi

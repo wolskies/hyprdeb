@@ -1,0 +1,5 @@
+# TARGET: default/hypr/autostart.conf
+# Remove waybar from Hyprland autostart - it will be managed by systemd user service instead
+# This prevents double-launching waybar and provides better process management
+
+/^exec-once = uwsm-app -- waybar$/d

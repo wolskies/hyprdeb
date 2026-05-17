@@ -1,0 +1,10 @@
+# TARGET: install/login/limine-snapper.sh
+# Skip Omarchy's Limine bootloader and Snapper snapshot configuration
+# Omarchy uses Limine (modern UEFI bootloader) and Snapper (Btrfs snapshot manager)
+# Debian uses GRUB for boot and doesn't default to Btrfs snapshots
+
+# Replace entire file content with a simple info message
+1,$ c\
+# Limine bootloader and Snapper are not configured on Debian\
+# Debian uses GRUB as the default bootloader\
+echo "Skipping Limine and Snapper configuration (not applicable to Debian)"

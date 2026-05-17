@@ -1,0 +1,10 @@
+# TARGET: install/login/plymouth.sh
+# Skip Omarchy's Plymouth theme customization on Debian
+# Omarchy customizes Plymouth for Arch branding; Debian has its own Plymouth setup
+# We skip the theme customization but Plymouth itself works fine on Debian
+
+# Replace entire file content with a simple info message
+1,$ c\
+# Plymouth boot splash is not configured on Debian\
+# Debian uses GRUB instead of Plymouth for boot theming\
+echo "Skipping Plymouth configuration (not applicable to Debian)"

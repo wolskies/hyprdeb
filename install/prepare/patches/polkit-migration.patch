@@ -1,0 +1,7 @@
+# TARGET: migrations/1752104271.sh
+# Patches Omarchy's polkit migration script to use mate-polkit instead of polkit-gnome
+# Debian packages mate-polkit instead of polkit-gnome
+
+s|/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1|/usr/lib/mate-polkit/polkit-mate-authentication-agent-1|g
+s|polkit-gnome|mate-polkit|g
+s|Switching to polkit-gnome|Switching to mate-polkit|g

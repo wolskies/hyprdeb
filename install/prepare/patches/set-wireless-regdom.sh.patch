@@ -1,0 +1,9 @@
+# TARGET: install/config/hardware/set-wireless-regdom.sh
+# Patches Omarchy's wireless regulatory domain script for Debian
+# Debian uses /etc/default/crda instead of /etc/conf.d/wireless-regdom
+
+# Replace Arch config path with Debian path
+s|/etc/conf.d/wireless-regdom|/etc/default/crda|g
+
+# Replace variable name for Debian compatibility
+s/WIRELESS_REGDOM/REGDOMAIN/g

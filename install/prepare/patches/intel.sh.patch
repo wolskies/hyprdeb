@@ -1,0 +1,6 @@
+# TARGET: install/config/hardware/intel.sh
+# Patches Omarchy's Intel GPU configuration for Debian
+
+# Replace pacman commands with apt commands and Debian package names
+s/sudo pacman -S --needed --noconfirm intel-media-driver/sudo DEBIAN_FRONTEND=noninteractive apt install -y intel-media-va-driver/g
+s/sudo pacman -S --needed --noconfirm libva-intel-driver/sudo DEBIAN_FRONTEND=noninteractive apt install -y i965-va-driver/g

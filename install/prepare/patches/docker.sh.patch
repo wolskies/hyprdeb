@@ -1,0 +1,32 @@
+# TARGET: install/config/docker.sh
+# Configure Docker for Debian's native DNS resolution
+#
+# Omarchy configures Docker to use 172.17.0.1 for DNS and sets up systemd-resolved
+# to listen on that IP. This allows Docker containers to use the host's DNS resolver.
+#
+# On Debian 12+, systemd-resolved is a separate package and NOT installed by default.
+# HyprDeb follows Debian's default and does not install systemd-resolved.
+#
+# Instead, Debian uses traditional /etc/resolv.conf (managed by dhcpcd/NetworkManager).
+# Docker automatically reads nameservers from /etc/resolv.conf when no "dns" is specified.
+#
+# This patch removes the systemd-resolved-specific configuration and uses Debian's
+# native DNS resolution approach.
+#
+# Reference: https://www.debian.org/releases/bookworm/amd64/release-notes/ch-information.en.html#systemd-resolved
+
+# Update comment to reflect Debian DNS behavior
+/^# - use host's DNS resolver$/ c\
+# - Docker will auto-detect DNS from /etc/resolv.conf (Debian default)
+
+# Replace daemon.json to remove DNS configuration (Docker will auto-detect from /etc/resolv.conf)
+/^sudo tee \/etc\/docker\/daemon.json/,/^EOF$/ c\
+sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'\
+{\
+    "log-driver": "json-file",\
+    "log-opts": { "max-size": "10m", "max-file": "5" }\
+}\
+EOF
+
+# Remove systemd-resolved configuration section entirely
+/^# Expose systemd-resolved to our Docker network$/,/^sudo systemctl restart systemd-resolved$/ d
